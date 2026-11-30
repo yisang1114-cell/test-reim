@@ -190,6 +190,29 @@ SPEED_ACE2_BONUS  = 100   # +100 speed khi Ace 2
 SPEED_ACE3_BONUS  = 200   # +200 speed khi Ace 3
 SPEED_LEVEL_BONUS = 10    # +10 speed mỗi level (áp dụng cho cả đội)
 
+# ==============================================================================
+# CHỈ SỐ TỐC ĐỘ CỐ ĐỊNH CỦA BOSS (không scale theo người chơi)
+# Phase 2 tự động +25% từ hàm get_boss_speed()
+# ==============================================================================
+BOSS_SPEED = {
+    "reimu":     3100,   # Reimu Dị Hình
+    "seiki":     2500,   # Seiki Dị Hình
+    "jotaro":    3800,   # Kujo Jotaro (single phase)
+    "mahoraga":  2000,   # Bát Ách Kiếm Thần Tướng (single phase)
+    "fateria":   2500,   # Fateria – Khuôn Mẫu Số Phận (single phase)
+    "han_seiki": 5500,   # Prime – Han Seiki The Prime One
+    "giorno":    5000,   # Giorno Giovanna
+    "kenjaku":   4000,   # Kenjaku (Phase 2 body swap giữ base = 4000)
+}
+
+def get_boss_speed(boss_type: str, phase: int = 1) -> int:
+    """Trả về speed cố định của boss.
+    Phase 2 = +25%. Kenjaku body swap Phase 2 vẫn hiển thị base gốc."""
+    base = BOSS_SPEED.get(boss_type, 2000)
+    if phase == 2:
+        base = int(base * 1.25)
+    return base
+
 def get_card_speed(cid, level: int = 1, evo_level: int = 0) -> int:
     """
     Tính tổng speed của 1 thẻ.
@@ -3157,6 +3180,7 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
         embed = discord.Embed(title=title, description=desc, color=0x7C3AED)
         embed.set_image(url=cfg["image"])
         embed.add_field(name="❤️ Máu Boss (HP):", value=f"• Phase 1: **{cfg['hp']:,} HP**\n• Phase 2 Thức Tỉnh: **{SEIKI_BOSS_PHASE2_CONFIG['hp']:,} HP**", inline=True)
+        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('seiki', 1):,}**\n• Phase 2: **{get_boss_speed('seiki', 2):,}** *(+25%)*", inline=True)
         embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"• Phase 1: **{cfg['power']:,} DMG** *(chia đều, Spark x1.5: 4,500)*\n• Phase 2: **{SEIKI_BOSS_PHASE2_CONFIG['power']:,} DMG** *(chia đều, kèm Cleave +20% Máu tối đa mục tiêu)*", inline=True)
         embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
         embed.add_field(
@@ -3193,6 +3217,7 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
         embed = discord.Embed(title=title, description=desc, color=0x1F2937)
         embed.set_image(url=cfg["image"])
         embed.add_field(name="❤️ Máu Boss (HP):", value=f"**{cfg['hp']:,} HP** *(Single Phase - không hồi sinh!)*", inline=True)
+        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"**{get_boss_speed('mahoraga', 1):,}** *(Single Phase)*", inline=True)
         embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"**{cfg['power']:,} DMG** *(chia đều tiền tuyến)*", inline=True)
         embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
         embed.add_field(
@@ -3225,6 +3250,7 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
         embed = discord.Embed(title=title, description=desc, color=0x0EA5E9)
         embed.set_image(url=cfg["image"])
         embed.add_field(name="❤️ Máu Boss (HP):", value=f"**{cfg['hp']:,} HP** *(Single Phase)*", inline=True)
+        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"**{get_boss_speed('fateria', 1):,}** *(Single Phase)*", inline=True)
         embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"**{cfg['power']:,} DMG** *(chia đều tiền tuyến)*", inline=True)
         embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
         embed.add_field(
@@ -3262,6 +3288,7 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
         embed = discord.Embed(title=title, description=desc, color=0xDC2626)
         embed.set_image(url=BOSS_CONFIG["image"])
         embed.add_field(name="❤️ Máu Boss (HP):", value=f"{BOSS_CONFIG['hp']:,} HP *(Phase 1: 30k HP)*", inline=True)
+        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('reimu', 1):,}**\n• Phase 2: **{get_boss_speed('reimu', 2):,}** *(+25%)*", inline=True)
         embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"• Phase 1: **{BOSS_CONFIG['power']:,} DMG** *(chia đều)*\n• Phase 2: **{BOSS_PHASE2_CONFIG['power']:,} DMG** *(chia đều)*", inline=True)
         embed.add_field(name=f"👥 Người Tham Gia (0/{BOSS_CONFIG['max_players']}):", value="Chưa có ai", inline=False)
         embed.add_field(
@@ -15733,6 +15760,7 @@ def build_jotaro_spawn_embed(cfg, author, is_admin, title):
     embed = discord.Embed(title=title, description=f"{admin_line}{reimu_line}⏱️ **{cfg['name']}**\n*{cfg['desc']}*", color=0x1D4ED8)
     embed.set_image(url=cfg["image"])
     embed.add_field(name="❤️ Máu Boss (HP):", value=f"**{cfg['hp']:,} HP** *(Single Phase)*", inline=True)
+    embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"**{get_boss_speed('jotaro', 1):,}** *(Single Phase)*", inline=True)
     embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"**{cfg['power']:,} DMG** *(chia đều tiền tuyến)*", inline=True)
     embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
     embed.add_field(
@@ -16824,6 +16852,7 @@ async def spawn_prime_raid(channel, author, is_admin=False):
     )
     embed.set_image(url=PRIME_GIF_SPAWN)
     embed.add_field(name="❤️ Máu Boss (HP):", value=f"• Phase 1: **{cfg['hp']:,} HP**\n• Phase 2: **{PRIME_BOSS_PHASE2_CONFIG['hp']:,} HP**", inline=True)
+    embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('han_seiki', 1):,}**\n• Phase 2: **{get_boss_speed('han_seiki', 2):,}** *(+25%)*", inline=True)
     embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"• Phase 1: **{cfg['power']:,} DMG** *(chia đều)*\n• Phase 2: **{PRIME_BOSS_PHASE2_CONFIG['power']:,} DMG** *(chia đều)*", inline=True)
     embed.add_field(name=f"👥 Người Tham Gia (1/{PRIME_MAX_PLAYERS}):", value=author.display_name, inline=False)
     embed.add_field(
@@ -25604,6 +25633,7 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
     )
     embed.set_image(url=cfg["image"])
     embed.add_field(name="❤️ Máu Boss (HP):", value=f"• Phase 1: **{cfg['hp']:,} HP**\n• Phase 2: **{p2['hp']:,} HP**", inline=True)
+    embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('giorno', 1):,}**\n• Phase 2: **{get_boss_speed('giorno', 2):,}** *(+25%)*", inline=True)
     embed.add_field(name="⚔️ Sát Thương:", value=f"• Phase 1: **{cfg['power']:,} DMG** *(chia đều)*\n• Phase 2: **{p2['power']:,} DMG** *(chia đều)*", inline=True)
     embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
     embed.add_field(
@@ -29141,6 +29171,7 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
     )
     embed.set_image(url=cfg["image"])
     embed.add_field(name="❤️ Máu Boss (HP):", value=f"• Phase 1: **{cfg['hp']:,} HP**\n• Phase 2: **{p2['hp']:,} HP**", inline=True)
+    embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('kenjaku', 1):,}**\n• Phase 2: **{get_boss_speed('kenjaku', 2):,}** *(+25%)*\n*(Body swap Phase 2: Boss giữ SPD gốc {BOSS_SPEED['kenjaku']:,})*", inline=True)
     embed.add_field(name="⚔️ Sát Thương:", value=f"• Phase 1: **{cfg['power']:,} DMG** *(chia đều)*\n• Phase 2: **{p2['power']:,} DMG** *(chia đều)*", inline=True)
     embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
     embed.add_field(
@@ -33439,7 +33470,8 @@ def _lv_notice_embed(raid_data, lv):
         description=(
             f"👑 Dũng giả cấp cao nhất: **Lv.{lv}**\n"
             f"🔺 **{name}** nhận buff cấp như người chơi: **+{get_level_hp_buff(lv):,} HP** & **+{get_level_atk_buff(lv):,} ATK** "
-            f"*(+45 HP / +15 ATK mỗi cấp)*!"
+            f"*(+45 HP / +15 ATK mỗi cấp)*!\n"
+            f"⚡ **Tốc Độ Boss:** `{get_boss_speed(raid_data.get('boss_type', ''), 1):,}` (Phase 1) → `{get_boss_speed(raid_data.get('boss_type', ''), 2):,}` (Phase 2 +25%)"
         ),
         color=0xF97316
     )
