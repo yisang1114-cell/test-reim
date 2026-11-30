@@ -3180,8 +3180,8 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
         embed = discord.Embed(title=title, description=desc, color=0x7C3AED)
         embed.set_image(url=cfg["image"])
         embed.add_field(name="❤️ Máu Boss (HP):", value=f"• Phase 1: **{cfg['hp']:,} HP**\n• Phase 2 Thức Tỉnh: **{SEIKI_BOSS_PHASE2_CONFIG['hp']:,} HP**", inline=True)
-        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('seiki', 1):,}**\n• Phase 2: **{get_boss_speed('seiki', 2):,}** *(+25%)*", inline=True)
         embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"• Phase 1: **{cfg['power']:,} DMG** *(chia đều, Spark x1.5: 4,500)*\n• Phase 2: **{SEIKI_BOSS_PHASE2_CONFIG['power']:,} DMG** *(chia đều, kèm Cleave +20% Máu tối đa mục tiêu)*", inline=True)
+        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('seiki', 1):,}**\n• Phase 2: **{get_boss_speed('seiki', 2):,}** *(+25%)*", inline=True)
         embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
         embed.add_field(
             name="🔮 Kỹ Năng & Nội Tại (Độc Quyền - Không Trùng Turn):",
@@ -3217,8 +3217,8 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
         embed = discord.Embed(title=title, description=desc, color=0x1F2937)
         embed.set_image(url=cfg["image"])
         embed.add_field(name="❤️ Máu Boss (HP):", value=f"**{cfg['hp']:,} HP** *(Single Phase - không hồi sinh!)*", inline=True)
-        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"**{get_boss_speed('mahoraga', 1):,}** *(Single Phase)*", inline=True)
         embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"**{cfg['power']:,} DMG** *(chia đều tiền tuyến)*", inline=True)
+        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"**{get_boss_speed('mahoraga', 1):,}** *(Single Phase)*", inline=True)
         embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
         embed.add_field(
             name="♾️ Nội Tại & Kỹ Năng (Độc Quyền - The True Adapt):",
@@ -3250,8 +3250,8 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
         embed = discord.Embed(title=title, description=desc, color=0x0EA5E9)
         embed.set_image(url=cfg["image"])
         embed.add_field(name="❤️ Máu Boss (HP):", value=f"**{cfg['hp']:,} HP** *(Single Phase)*", inline=True)
-        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"**{get_boss_speed('fateria', 1):,}** *(Single Phase)*", inline=True)
         embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"**{cfg['power']:,} DMG** *(chia đều tiền tuyến)*", inline=True)
+        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"**{get_boss_speed('fateria', 1):,}** *(Single Phase)*", inline=True)
         embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
         embed.add_field(
             name="⏳ Nội Tại & Kỹ Năng (Khuôn Mẫu Số Phận):",
@@ -3288,8 +3288,8 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
         embed = discord.Embed(title=title, description=desc, color=0xDC2626)
         embed.set_image(url=BOSS_CONFIG["image"])
         embed.add_field(name="❤️ Máu Boss (HP):", value=f"{BOSS_CONFIG['hp']:,} HP *(Phase 1: 30k HP)*", inline=True)
-        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('reimu', 1):,}**\n• Phase 2: **{get_boss_speed('reimu', 2):,}** *(+25%)*", inline=True)
         embed.add_field(name="⚔️ Sát Thương Đánh Thường:", value=f"• Phase 1: **{BOSS_CONFIG['power']:,} DMG** *(chia đều)*\n• Phase 2: **{BOSS_PHASE2_CONFIG['power']:,} DMG** *(chia đều)*", inline=True)
+        embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('reimu', 1):,}**\n• Phase 2: **{get_boss_speed('reimu', 2):,}** *(+25%)*", inline=True)
         embed.add_field(name=f"👥 Người Tham Gia (0/{BOSS_CONFIG['max_players']}):", value="Chưa có ai", inline=False)
         embed.add_field(
             name="🎁 Cơ Chế 2 Phase & Phần Thưởng Đột Phá:",
@@ -25633,8 +25633,8 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
     )
     embed.set_image(url=cfg["image"])
     embed.add_field(name="❤️ Máu Boss (HP):", value=f"• Phase 1: **{cfg['hp']:,} HP**\n• Phase 2: **{p2['hp']:,} HP**", inline=True)
-    embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('giorno', 1):,}**\n• Phase 2: **{get_boss_speed('giorno', 2):,}** *(+25%)*", inline=True)
     embed.add_field(name="⚔️ Sát Thương:", value=f"• Phase 1: **{cfg['power']:,} DMG** *(chia đều)*\n• Phase 2: **{p2['power']:,} DMG** *(chia đều)*", inline=True)
+    embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('giorno', 1):,}**\n• Phase 2: **{get_boss_speed('giorno', 2):,}** *(+25%)*", inline=True)
     embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
     embed.add_field(
         name="🐞 Nội Tại & Kỹ Năng (Phase 2 giữ nguyên kỹ năng):",
@@ -29171,8 +29171,8 @@ async def spawn_boss_raid(channel, author=None, boss_type=None, admin=True):
     )
     embed.set_image(url=cfg["image"])
     embed.add_field(name="❤️ Máu Boss (HP):", value=f"• Phase 1: **{cfg['hp']:,} HP**\n• Phase 2: **{p2['hp']:,} HP**", inline=True)
-    embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('kenjaku', 1):,}**\n• Phase 2: **{get_boss_speed('kenjaku', 2):,}** *(+25%)*\n*(Body swap Phase 2: Boss giữ SPD gốc {BOSS_SPEED['kenjaku']:,})*", inline=True)
     embed.add_field(name="⚔️ Sát Thương:", value=f"• Phase 1: **{cfg['power']:,} DMG** *(chia đều)*\n• Phase 2: **{p2['power']:,} DMG** *(chia đều)*", inline=True)
+    embed.add_field(name="⚡ Tốc Độ Boss (SPD):", value=f"• Phase 1: **{get_boss_speed('kenjaku', 1):,}**\n• Phase 2: **{get_boss_speed('kenjaku', 2):,}** *(+25%)*\n*(Body swap Phase 2: Boss giữ SPD gốc {BOSS_SPEED['kenjaku']:,})*", inline=True)
     embed.add_field(name=f"👥 Người Tham Gia (0/{cfg['max_players']}):", value="Chưa có ai", inline=False)
     embed.add_field(
         name="🕶️ Phase 1 - Nội Tại & Kỹ Năng:",
