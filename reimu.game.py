@@ -8903,8 +8903,9 @@ def _compose_pull_page(entries, art_map):
         fy0 = ay + PULL_ART_H
         fy1 = y + PULL_TILE_H - B - 1
         d.rectangle([ax, fy0, x + PULL_TILE_W - B - 1, fy1], fill=(8, 8, 12, 255))
+        _spd_pull = CARD_SPEED.get(card.get("id"), CARD_SPEED.get(str(card.get("id", "")).lower(), 400))
         _pull_text_center(d, (ax, fy0, x + PULL_TILE_W - B, fy1 + 1),
-                          f"ATK {card.get('power', 0):,}  HP {card.get('hp', 0):,}", f_stat, (220, 220, 230, 255))
+                          f"ATK {card.get('power', 0):,} | HP {card.get('hp', 0):,} | SPD {_spd_pull}", f_stat, (220, 220, 230, 255))
 
     buf = io.BytesIO()
     canvas.save(buf, format="PNG", compress_level=1)
@@ -9428,7 +9429,8 @@ async def handle_team(ctx_or_interaction, action: str = "view", card_id: int = N
                     ace_tag = f" ⭐ [Ace 2: +{ACE_POWER_BUFF} ATK, +{ACE_HP_BUFF} HP]"
                 else:
                     ace_tag = ""
-                embed.add_field(name=f"Vị trí #{idx}: [{format_card_id(c['id'])}] [{c['rank']}] {c['name']}{ace_tag}", value=f"⚔️ Power: **{pwr:,}** | ❤️ HP: **{hp:,}**", inline=False)
+                _team_spd = get_card_speed(cid, player.get("level", 1), 3 if (str(cid) == "18" and is_card_ace3(player, 18)) else (2 if is_ace else 0))
+                embed.add_field(name=f"Vị trí #{idx}: [{format_card_id(c['id'])}] [{c['rank']}] {c['name']}{ace_tag}", value=f"⚔️ Power: **{pwr:,}** | ❤️ HP: **{hp:,}** | ⚡ SPD: **{_team_spd}**", inline=False)
             else:
                 embed.add_field(name=f"Vị trí #{idx}: 🔲 [Trống]", value="Dùng `/team add` để xếp thêm thẻ.", inline=False)
         embed.add_field(name="📊 TỔNG LỰC CHIẾN:", value=f"⚔️ Tổng Power: **{tot_pwr:,}** | ❤️ Tổng HP: **{tot_hp:,}**", inline=False)
@@ -10283,14 +10285,17 @@ class CharacterCheckView(discord.ui.View):
 
         atk_team = power_val + lvl_atk_buff
         hp_team = hp_val + lvl_hp_buff
+        # Speed: base + ace bonus + level bonus
+        _ck_evo = 2 if is_ace_mode else 0
+        _ck_spd_base = get_card_speed(cid, 1, _ck_evo)          # speed không tính level
+        _ck_spd_team = get_card_speed(cid, user_level, _ck_evo)  # speed tính level
         stats_text = (
-            f"• ⚔️ **Sức Mạnh (Power / ATK):** `{power_val:,}`\n"
-            f"• ❤️ **Máu (HP):** `{hp_val:,}`\n"
-            f"• 🛡️ **Trong Đội Hình (Cấp {user_level}):** `{atk_team:,}` ATK | `{hp_team:,}` HP\n"
-            f"*(Mỗi cấp người chơi tăng +15 ATK và +45 HP)*"
+            f"• ⚔️ **ATK:** `{power_val:,}` | ❤️ **HP:** `{hp_val:,}` | ⚡ **SPD:** `{_ck_spd_base}`\n"
+            f"• 🛡️ **Trong Đội Hình (Cấp {user_level}):** `{atk_team:,}` ATK | `{hp_team:,}` HP | `{_ck_spd_team}` SPD\n"
+            f"*(Mỗi cấp tăng +15 ATK, +45 HP, +10 SPD)*"
         )
         if is_ace_mode:
-            stats_text += "\n⭐ **Đặc quyền Ace 2:** `+300 ATK & +300 HP` cộng trực tiếp vĩnh viễn!"
+            stats_text += "\n⭐ **Đặc quyền Ace 2:** `+300 ATK & +300 HP & +100 SPD` cộng trực tiếp vĩnh viễn!"
         embed.add_field(name="⚔️ SỨC MẠNH & CHỈ SỐ:", value=stats_text, inline=False)
         embed.add_field(name=f"🔮 KỸ NĂNG & NĂNG LỰC: {skill_name}", value=f"{skill_desc}", inline=False)
 
@@ -10406,10 +10411,11 @@ class CharacterCheckView(discord.ui.View):
 
         power_val = card["power"] + (300 if is_seiki_ace else 0)
         hp_val = card["hp"] + (300 if is_seiki_ace else 0)
+        _t1_spd_base = get_card_speed("t1", 1, 2 if is_seiki_ace else 0)
+        _t1_spd_team = get_card_speed("t1", user_level, 2 if is_seiki_ace else 0)
         stats_text = (
-            f"• ⚔️ **Sức Mạnh (ATK):** `{power_val:,}`\n"
-            f"• ❤️ **Máu (HP):** `{hp_val:,}`\n"
-            f"• 🛡️ **Trong Đội Hình (Cấp {user_level}):** `{power_val + lvl_atk_buff:,}` ATK | `{hp_val + lvl_hp_buff:,}` HP"
+            f"• ⚔️ **Sức Mạnh (ATK):** `{power_val:,}` | ❤️ **Máu (HP):** `{hp_val:,}` | ⚡ **SPD:** `{_t1_spd_base}`\n"
+            f"• 🛡️ **Trong Đội Hình (Cấp {user_level}):** `{power_val + lvl_atk_buff:,}` ATK | `{hp_val + lvl_hp_buff:,}` HP | `{_t1_spd_team}` SPD"
         )
         embed.add_field(name="⚔️ SỨC MẠNH & CHỈ SỐ:", value=stats_text, inline=False)
 
@@ -10457,7 +10463,7 @@ class CharacterCheckView(discord.ui.View):
         power_val, hp_val = card["power"], card["hp"]
         embed.add_field(
             name="⚔️ SỨC MẠNH & CHỈ SỐ:",
-            value=f"• ⚔️ **ATK:** `{power_val:,}` | ❤️ **HP:** `{hp_val:,}`\n• 🛡️ **Trong Đội Hình (Lv.{user_level}):** `{power_val + lvl_atk_buff:,}` ATK | `{hp_val + lvl_hp_buff:,}` HP",
+            value=f"• ⚔️ **ATK:** `{power_val:,}` | ❤️ **HP:** `{hp_val:,}` | ⚡ **SPD:** `{get_card_speed('t2', 1, 0)}`\n• 🛡️ **Trong Đội Hình (Lv.{user_level}):** `{power_val + lvl_atk_buff:,}` ATK | `{hp_val + lvl_hp_buff:,}` HP | `{get_card_speed('t2', user_level, 0)}` SPD",
             inline=False
         )
         pas = card.get("passive", {})
@@ -10494,7 +10500,7 @@ class CharacterCheckView(discord.ui.View):
         hp_val = card["hp"] + (300 if is_kizuna_ace else 0)
         embed.add_field(
             name="⚔️ SỨC MẠNH & CHỈ SỐ:",
-            value=f"• ⚔️ **ATK:** `{power_val:,}` | ❤️ **HP:** `{hp_val:,}`\n• 🛡️ **Trong Đội Hình (Lv.{user_level}):** `{power_val + lvl_atk_buff:,}` ATK | `{hp_val + lvl_hp_buff:,}` HP",
+            value=f"• ⚔️ **ATK:** `{power_val:,}` | ❤️ **HP:** `{hp_val:,}` | ⚡ **SPD:** `{get_card_speed('t3', 1, 2 if is_kizuna_ace else 0)}`\n• 🛡️ **Trong Đội Hình (Lv.{user_level}):** `{power_val + lvl_atk_buff:,}` ATK | `{hp_val + lvl_hp_buff:,}` HP | `{get_card_speed('t3', user_level, 2 if is_kizuna_ace else 0)}` SPD",
             inline=False
         )
         skills_text = (
@@ -10537,7 +10543,8 @@ class CharacterCheckView(discord.ui.View):
         stats_text = (
             f"• ⚔️ **Sức Mạnh (ATK):** `{power_val:,}`\n"
             f"• ❤️ **Máu (HP):** `{hp_val:,}`\n"
-            f"• 🛡️ **Trong Đội Hình (Cấp {user_level}):** `{power_val + lvl_atk_buff:,}` ATK | `{hp_val + lvl_hp_buff:,}` HP"
+            f"• ⚡ **Tốc Độ (SPD):** `{get_card_speed('t4', 1, 0)}`\n"
+            f"• 🛡️ **Trong Đội Hình (Cấp {user_level}):** `{power_val + lvl_atk_buff:,}` ATK | `{hp_val + lvl_hp_buff:,}` HP | `{get_card_speed('t4', user_level, 0)}` SPD"
         )
         embed.add_field(name="⚔️ SỨC MẠNH & CHỈ SỐ:", value=stats_text, inline=False)
 
@@ -11518,7 +11525,7 @@ async def handle_battle(ctx_or_interaction):
     save_player(player)
 
     new_lvl = player["level"]
-    lvl_up_str = f"\n🎉 **LÊN CẤP {new_lvl}!** (+15 ATK & +45 HP buff)" if new_lvl > old_lvl else ""
+    lvl_up_str = f"\n🎉 **LÊN CẤP {new_lvl}!** (+15 ATK | +45 HP | +10 SPD/thẻ buff)" if new_lvl > old_lvl else ""
     embed = discord.Embed(title=f"⚔️ BATTLE ({r_cnt} HIỆP): {user.display_name} VS {opp_name}", color=0x10B981 if win else 0xEF4444)
 
     your_team_lines = [
@@ -16306,7 +16313,7 @@ async def execute_jotaro_raid(channel, raid_data):
             got.append(n_)
         save_player(p)
         new_lvl = p.get("level", 1)
-        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}!**" if new_lvl > old_lvl else ""
+        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}! (+15 ATK | +45 HP | +10 SPD/thẻ)**" if new_lvl > old_lvl else  ""
         lines.append(f"🏆 **{p['username']}**:{lvl_txt}\n   └ " + "\n   └ ".join(got))
 
     final = discord.Embed(
@@ -17405,7 +17412,7 @@ async def execute_prime_raid(channel, raid_data):
             got.append(n_)
         save_player(p)
         new_lvl = p.get("level", 1)
-        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}!**" if new_lvl > old_lvl else ""
+        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}! (+15 ATK | +45 HP | +10 SPD/thẻ)**" if new_lvl > old_lvl else  ""
         lines.append(f"🏆 **{p['username']}**:{lvl_txt}\n   └ " + "\n   └ ".join(got))
 
     final = discord.Embed(
@@ -20327,7 +20334,7 @@ async def execute_sukuna_raid(channel, raid_data):
             got.append("✨ **+3,500 XP** (90%)")
         save_player(p)
         new_lvl = p.get("level", 1)
-        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}!**" if new_lvl > old_lvl else ""
+        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}! (+15 ATK | +45 HP | +10 SPD/thẻ)**" if new_lvl > old_lvl else  ""
         p2_rewards_lines.append(f"🏆 **{p['username']}**:{lvl_txt}\n   └ " + "\n   └ ".join(got))
 
     final = discord.Embed(
@@ -21637,7 +21644,7 @@ async def execute_fateria_phase2(channel, raid_data, combatants, all_turns, p1_r
         p["xp"] += 100
         save_player(p)
         new_lvl = calculate_level_from_xp(p.get("xp", 0), p.get("prestige", 0))
-        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}!**" if new_lvl > old_lvl else ""
+        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}! (+15 ATK | +45 HP | +10 SPD/thẻ)**" if new_lvl > old_lvl else  ""
         p2_lines.append(f"🏆 **{p['username']}**:{lvl_txt} +{t_val:.0f} Vé + 100 XP\n   └ " + "\n   └ ".join(got))
 
     final = discord.Embed(
@@ -26065,7 +26072,7 @@ async def execute_giorno_raid(channel, raid_data):
         got = _gio_reward_roll(p, 2, raid_data)
         save_player(p)
         new_lvl = calculate_level_from_xp(p.get("xp", 0), p.get("prestige", 0))
-        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}!**" if new_lvl > old_lvl else ""
+        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}! (+15 ATK | +45 HP | +10 SPD/thẻ)**" if new_lvl > old_lvl else  ""
         lines.append(f"🏆 **{p['username']}**:{lvl_txt}\n   └ " + ("\n   └ ".join(got) if got else "Không có gì thêm"))
 
     final = discord.Embed(
@@ -29051,7 +29058,7 @@ async def execute_kenjaku_raid(channel, raid_data):
         got = _kj_reward(p, 2)
         save_player(p)
         new_lvl = calculate_level_from_xp(p.get("xp", 0), p.get("prestige", 0))
-        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}!**" if new_lvl > old_lvl else ""
+        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}! (+15 ATK | +45 HP | +10 SPD/thẻ)**" if new_lvl > old_lvl else  ""
         lines.append(f"🏆 **{p['username']}**:{lvl_txt}\n   └ " + "\n   └ ".join(got))
 
     final = discord.Embed(
@@ -30333,7 +30340,7 @@ async def _pr2_execute_prime_raid(channel, raid_data):
         got = _pr_reward(p, 2, raid_data)
         save_player(p)
         new_lvl = p.get("level", 1)
-        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}!**" if new_lvl > old_lvl else ""
+        lvl_txt = f" 🌟 **LÊN CẤP {new_lvl}! (+15 ATK | +45 HP | +10 SPD/thẻ)**" if new_lvl > old_lvl else  ""
         lines.append(f"🏆 **{p['username']}**:{lvl_txt}\n   └ " + "\n   └ ".join(got))
 
     final = discord.Embed(
