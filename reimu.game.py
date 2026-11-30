@@ -130,6 +130,80 @@ def ace2_prestige_block(player: dict, card_id):
 # ==============================================================================
 ACE_POWER_BUFF = 300  # +300 ATK (Buff mới theo yêu cầu)
 ACE_HP_BUFF = 300     # +300 Máu (Buff mới theo yêu cầu)
+# ==============================================================================
+# HỆ THỐNG SPEED (TỐC ĐỘ) - QUYẾT ĐỊNH AI RA ĐÒN TRƯỚC TRONG BATTLE & PVP
+# Ace 2: +100 speed | Ace 3: +200 speed | Mỗi level: +10 speed cả đội
+# ==============================================================================
+CARD_SPEED = {
+    # --- Nhân vật Touhou chuẩn (dùng internal ID) ---
+    1:  400,   # Hecatia Lapislazuli
+    2:  400,   # Junko
+    3:  400,   # Okina Matara
+    4:  450,   # Yukari Yakumo
+    5:  500,   # Suika Ibuki
+    6:  500,   # Eirin Yagokoro
+    7:  450,   # Yuuka Kazami
+    8:  450,   # Yuyuko Saigyouji
+    9:  600,   # Flandre Scarlet
+    10: 500,   # Koishi Komeiji
+    11: 500,   # Kaguya Houraisan
+    12: 600,   # Remilia Scarlet
+    13: 550,   # Utsuho Reiuji
+    14: 450,   # Ibaraki-Douji's Arm
+    15: 550,   # Reimu Hakurei     (internal 15 = display 17)
+    16: 550,   # Fujiwara no Mokou (internal 16 = display 18)
+    17: 450,   # Kasen Ibaraki     (internal 17 = display 19)
+    18: 1000,  # Sakuya Izayoi     (internal 18 = display 20)
+    19: 800,   # Marisa Kirisame   (internal 19 = display 21)
+    20: 700,   # Youmu Konpaku     (internal 20 = display 22)
+    21: 650,   # Reisen Udongein   (internal 21 = display 23)
+    22: 400,   # Patchouli         (internal 22 = display 25)
+    23: 400,   # Cirno             (internal 23 = display 26)
+    24: 500,   # Hong Meiling      (internal 24 = display 27)
+    25: 450,   # Rumia             (internal 25 = display 28)
+    26: 400,   # Mystia Lorelei    (internal 26 = display 29)
+    27: 450,   # Wriggle Nightbug  (internal 27 = display 30)
+    28: 450,   # Tewi Inaba        (internal 28 = display 31)
+    29: 400,   # Satori Komeiji    (internal 29 = display 15)
+    30: 500,   # Ran Yakumo        (internal 30 = display 16)
+    31: 400,   # Nitori Kawashiro  (internal 31 = display 24)
+    32: 300,   # Letty Whiterock   (internal 32 = display 32)
+    # --- Nhóm T ---
+    "t1": 650, # Seiki
+    "t2": 250, # Mahoraga
+    "t3": 900, # Kizuna
+    "t4": 400, # Fateria
+    "t5": 600, # Jotaro
+    "t6": 600, # Kanae
+    "t7": 600, # Kisami
+    "t8": 525, # Sukuna
+    "t9": 400, # Chariot (Silver Chariot)
+    "t10": 500, # Yuta (nếu có)
+}
+
+# Alias uppercase cho nhóm T
+for _tk in list(CARD_SPEED.keys()):
+    if isinstance(_tk, str) and _tk.startswith("t"):
+        CARD_SPEED[_tk.upper()] = CARD_SPEED[_tk]
+
+SPEED_ACE2_BONUS  = 100   # +100 speed khi Ace 2
+SPEED_ACE3_BONUS  = 200   # +200 speed khi Ace 3
+SPEED_LEVEL_BONUS = 10    # +10 speed mỗi level (áp dụng cho cả đội)
+
+def get_card_speed(cid, level: int = 1, evo_level: int = 0) -> int:
+    """
+    Tính tổng speed của 1 thẻ.
+    cid       : internal card ID (int hoặc str như 't1')
+    level     : cấp độ của người chơi/đội (mỗi level +10 speed)
+    evo_level : 0=Ace1, 2=Ace2, 3=Ace3
+    """
+    base = CARD_SPEED.get(cid, CARD_SPEED.get(str(cid).lower(), 400))
+    spd  = base + max(0, level - 1) * SPEED_LEVEL_BONUS
+    if evo_level >= 3:
+        spd += SPEED_ACE3_BONUS
+    elif evo_level >= 2:
+        spd += SPEED_ACE2_BONUS
+    return spd
 
 def get_level_atk_buff(level: int) -> int:
     return max(0, (level - 1) * 15)  # +15 ATK mỗi khi lên cấp
@@ -11236,14 +11310,23 @@ async def handle_battle(ctx_or_interaction):
                 p_molten_ground_turns = 0
                 turn_actions.append(f"🛡️ **[Wonder Guard]** **{pc['name']}** phản ngược **Mặt Đất Nung Chảy** sang sân đối thủ!")
 
-        # [UPDATE] Random 50/50 phe nào ra đòn trước mỗi hiệp
+        # [SPEED SYSTEM] Thẻ có speed cao hơn ra đòn trước
         if p_wg_active:
             p_t3_state["wonder_guard_turns"] -= 1
-        _atk_order = ["player", "opp"] if random.random() < 0.5 else ["opp", "player"]
-        if _atk_order[0] == "player":
-            turn_actions.append("🎲 **[Lượt ra đòn]** Hiệp này **bạn** ra đòn trước!")
+        _p_evo = 3 if pc.get("is_ace3") else (2 if pc.get("is_ace2") else 0)
+        _o_evo = 3 if oc.get("is_ace3") else (2 if oc.get("is_ace2") else 0)
+        _pc_spd = get_card_speed(pc["cid"], player["level"], _p_evo)
+        _oc_spd = get_card_speed(oc["cid"], opp_level, _o_evo)
+        if _pc_spd > _oc_spd:
+            _atk_order = ["player", "opp"]
+        elif _oc_spd > _pc_spd:
+            _atk_order = ["opp", "player"]
         else:
-            turn_actions.append(f"🎲 **[Lượt ra đòn]** Hiệp này **{opp_name}** ra đòn trước!")
+            _atk_order = ["player", "opp"] if random.random() < 0.5 else ["opp", "player"]
+        if _atk_order[0] == "player":
+            turn_actions.append(f"⚡ **[Tốc Độ]** **{pc['name']}** (SPD {_pc_spd}) nhanh hơn **{oc['name']}** (SPD {_oc_spd}) — ra đòn trước!")
+        else:
+            turn_actions.append(f"⚡ **[Tốc Độ]** **{oc['name']}** (SPD {_oc_spd}) nhanh hơn **{pc['name']}** (SPD {_pc_spd}) — ra đòn trước!")
         for _side in _atk_order:
             if _side == "player" and pc["current_hp"] <= 0:
                 continue
@@ -12397,10 +12480,23 @@ async def run_pvp_match(channel, challenger, target, c_team_cids, t_team_cids, i
 
         
 
-        # [UPDATE] Random 50/50 bên nào ra đòn trước mỗi hiệp
-        _atk_order = ["chal", "targ"] if random.random() < 0.5 else ["targ", "chal"]
+        # [SPEED SYSTEM] Thẻ có speed cao hơn ra đòn trước (PvP)
+        _cc_evo = 3 if cc.get("is_ace3") else (2 if cc.get("is_ace2") else 0)
+        _tc_evo = 3 if tc.get("is_ace3") else (2 if tc.get("is_ace2") else 0)
+        _cc_spd = get_card_speed(cc["cid"], c_player["level"], _cc_evo)
+        _tc_spd = get_card_speed(tc["cid"], t_player["level"], _tc_evo)
+        if _cc_spd > _tc_spd:
+            _atk_order = ["chal", "targ"]
+        elif _tc_spd > _cc_spd:
+            _atk_order = ["targ", "chal"]
+        else:
+            _atk_order = ["chal", "targ"] if random.random() < 0.5 else ["targ", "chal"]
         _first_name = challenger.display_name if _atk_order[0] == "chal" else target.display_name
-        turn_actions.append(f"🎲 **[Lượt ra đòn]** Hiệp này **{_first_name}** ra đòn trước!")
+        _first_card  = cc if _atk_order[0] == "chal" else tc
+        _second_card = tc if _atk_order[0] == "chal" else cc
+        _first_spd   = _cc_spd if _atk_order[0] == "chal" else _tc_spd
+        _second_spd  = _tc_spd if _atk_order[0] == "chal" else _cc_spd
+        turn_actions.append(f"⚡ **[Tốc Độ]** **{_first_card['name']}** ({_first_name}, SPD {_first_spd}) nhanh hơn **{_second_card['name']}** (SPD {_second_spd}) — ra đòn trước!")
         for _side in _atk_order:
             if _side == "chal" and cc["current_hp"] <= 0:
                 continue
